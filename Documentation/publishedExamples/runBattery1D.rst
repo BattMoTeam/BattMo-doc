@@ -11,7 +11,7 @@ This example demonstrates how to setup a P2D model of a Li-ion battery and run a
 .. code-block:: matlab
 
   % Clear the workspace and close open figures
-  clear all
+  % clear all
   close all
   clc
 
@@ -38,6 +38,7 @@ The properties and parameters of the battery cell, including the architecture an
   pe      = 'PositiveElectrode';
   elyte   = 'Electrolyte';
   thermal = 'ThermalModel';
+  co      = 'Coating';
   am      = 'ActiveMaterial';
   itf     = 'Interface';
   sd      = 'SolidDiffusion';
@@ -45,20 +46,26 @@ The properties and parameters of the battery cell, including the architecture an
   cc      = 'CurrentCollector';
   
   jsonstruct.use_thermal = false;
+  
   jsonstruct.include_current_collectors = false;
   
-  jsonstruct.(pe).(am).diffusionModelType = 'full';
-  jsonstruct.(ne).(am).diffusionModelType = 'full';
-  
-  jsonstruct.use_particle_diffusion = true;
+  jsonstruct.(ne).(co).(am).diffusionModelType = 'full';
+  jsonstruct.(pe).(co).(am).diffusionModelType = 'full';
   
   paramobj = BatteryInputParams(jsonstruct);
   
-  paramobj.(ne).(am).InterDiffusionCoefficient = 0;
-  paramobj.(pe).(am).InterDiffusionCoefficient = 0;
+  paramobj.(ne).(co).volumeFraction = 0.8;
+  paramobj.(ne).(co).volumeFractions = [1, 0, 0];
+  paramobj.(pe).(co).volumeFraction = 0.8;
+  paramobj.(pe).(co).volumeFractions = [1, 0, 0];
   
-  paramobj.(ne).(am).(sd).N = 5;
-  paramobj.(pe).(am).(sd).N = 5;
+  paramobj.(ne).(co).density  = 2240;
+  paramobj.(ne).(co).thermalConductivity  = 1.04;
+  paramobj.(ne).(co).specificHeatCapacity = 632;
+  
+  paramobj.(pe).(co).density  = 4650;
+  paramobj.(pe).(co).thermalConductivity  = 2.1;
+  paramobj.(pe).(co).specificHeatCapacity = 700;
   
   paramobj = paramobj.validateInputParams();
   
@@ -95,13 +102,12 @@ The battery model is initialized by sending paramobj to the Battery class constr
 .. code-block:: matlab
 
   model = Battery(paramobj);
+  
   model.AutoDiffBackend= AutoDiffBackend();
   
   inspectgraph = false;
   if inspectgraph
-      % plot the computational graph
-      cgt = ComputationalGraphTool(model);
-      cgt.getComputationalGraph('doplot', true);
+      cgt = model.computationalGraph;
       return
   end
 
@@ -205,31 +211,12 @@ Setup the properties of the nonlinear solver
   model.verbose = true;
 
 
-.. code-block:: none
-
-  standard direct solver
-
-
-
 Run the simulation
 ^^^^^^^^^^^^^^^^^^
 
 .. code-block:: matlab
 
   [wellSols, states, report] = simulateScheduleAD(initstate, model, schedule, 'OutputMinisteps', true, 'NonLinearSolver', nls);
-
-
-.. code-block:: none
-
-  Solving timestep 001/100:                                            -> 50 Seconds, 399 Milliseconds
-  =================================================================================================================================================================================================================================================================
-  | It # | elyte_massCons (cell) | elyte_chargeCons (cell) | ne_am_chargeCons (cell) | pe_am_chargeCons (cell) | ne_am_sd_massCons (cell) | ne_am_sd_soliddiffeq (cell) | pe_am_sd_massCons (cell) | pe_am_sd_soliddiffeq (cell) | EIeq (cell) | controlEq (ctrl) |
-  =================================================================================================================================================================================================================================================================
-  |    1 |*0.00e+00              |*0.00e+00                |*0.00e+00                |*0.00e+00                |*0.00e+00                 |*0.00e+00                    |*0.00e+00                 |*0.00e+00                    | 3.11e+01    |*0.00e+00         |
-  |    2 | 9.60e-01              | 5.73e-01                | 4.50e-01                | 2.25e-01                | 1.36e-01                 | 1.36e-01                    | 8.30e-02                 | 8.30e-02                    |*2.60e-09    |*0.00e+00         |
-  |    3 |*2.77e-03              |*1.66e-03                |*1.36e-03                |*4.12e-04                |*4.09e-04                 |*4.09e-04                    |*1.52e-04                 |*1.52e-04                    |*2.60e-09    |*0.00e+00         |
-  =================================================================================================================================================================================================================================================================
-  ...
 
 
 Process output and recover the output voltage and current from the output states.
@@ -241,22 +228,19 @@ Process output and recover the output voltage and current from the output states
   states = states(ind);
   E = cellfun(@(x) x.Control.E, states);
   I = cellfun(@(x) x.Control.I, states);
+  T = cellfun(@(x) max(x.(thermal).T), states);
   Tmax = cellfun(@(x) max(x.ThermalModel.T), states);
   % [SOCN, SOCP] =  cellfun(@(x) model.calculateSOC(x), states);
   time = cellfun(@(x) x.time, states);
   
+  figure
   plot(time, E);
+  
+  % writeOutput(model, states, 'output.h5')
 
 .. figure:: runBattery1D_01.png
   :figwidth: 100%
 
 
-Plot the the output voltage and current
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-plotDashboard(model, states, 'step', 0);
 
-.. code-block:: matlab
-
-  %{
-
-
+complete source code can be found :ref:`here<runBattery1D_source>`
