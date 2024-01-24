@@ -1,5 +1,0 @@
-{
-  "TimeStepping": {
-    "numberOfTimeSteps" : 50,
-    "useRampup" : true,
-    "numberOfRampupSteps" : 4}}
