@@ -47,7 +47,7 @@ nbsphinx_prolog = r"""
 {% for d in env.found_docs %}
   {% if extra_rst in d %}{% set ns.found = True %}{% break %}{% endif %}
 {% endfor %}
-{% if ns.found %} 
+{% if ns.found %}
 {% set extra_rst = extra_rst ~ '.rst' %}
 .. include:: {{ extra_rst }}
 {% endif %}
@@ -71,7 +71,8 @@ extensions = ['nbsphinx',
               'sphinx.ext.mathjax',
               'sphinxcontrib.youtube',
               'sphinx_collapse',
-              'sphinx_design']
+              'sphinx_design',
+              'sphinx_copybutton']
 
 bibtex_bibfiles = ['refs.bib']
 
@@ -87,8 +88,6 @@ nbsphinx_custom_formats_strs = {
     '.pct.py': 'jupytext.reads:py:percent',
     '.md': 'jupytext.reads:Rmd',
 }
-
-import matplotlib.pyplot
 
 autosectionlabel_prefix_document = True
 
@@ -109,8 +108,8 @@ master_doc = 'index'
 
 # General information about the project.
 project = 'BattMo'
-copyright = '2021-2024'
-author = 'Simon Clark'
+copyright = '2021-2026'
+author = 'Xavier Raynaud, Augut Johansson, Simon Clark'
 
 # The version info for the project you're documenting, acts as replacement for
 # |version| and |release|, also used in various other places throughout the
@@ -135,23 +134,24 @@ author = 'Simon Clark'
 # directories to ignore when looking for source files.
 exclude_patterns = ['_build', 'unparsed']
 # exclude_patterns += ['*.nblink']
-# exclude_patterns += ["exploreOutput.nblink"]
-# exclude_patterns += ["functionInterfaceExample.nblink"]
-# exclude_patterns += ["runBolaySEI.nblink"]
-# exclude_patterns += ["runCellPlating.nblink"]
-# exclude_patterns += ["runControlExamples.nblink"]
-# exclude_patterns += ["runGenericStepControlCycle.nblink"]
-# exclude_patterns += ["runGenericStepControlSimple.nblink"]
-# exclude_patterns += ["runOnlyThermal.nblink"]
-# exclude_patterns += ["runSiliconGraphiteBattery.nblink"]
-# exclude_patterns += ["runSPMplating.nblink"]
-# exclude_patterns += ["runSwellingExample.nblink"]
-# exclude_patterns += ["runThermalExample.nblink"]
-# exclude_patterns += ["runTimeControlExample.nblink"]
-# exclude_patterns += ['publishedExamples']
-# exclude_patterns += ['pynbnotebooks']
-# exclude_patterns += ['pynbnotebooks/part_1_battery_modeling_guide.ipynb']
-# exclude_patterns += ['pynbnotebooks/part_2_battery_modeling_guide.ipynb']
+# exclude_patterns += ["tutorials/*"]
+# exclude_patterns += ["nblinks/exploreOutput.nblink"]
+# exclude_patterns += ["nblinks/functionInterfaceExample.nblink"]
+# exclude_patterns += ["nblinks/runBolaySEI.nblink"]
+# exclude_patterns += ["nblinks/runCellPlating.nblink"]
+# exclude_patterns += ["nblinks/runControlExamples.nblink"]
+# exclude_patterns += ["nblinks/runGenericStepControlCycle.nblink"]
+# exclude_patterns += ["nblinks/runGenericStepControlSimple.nblink"]
+# exclude_patterns += ["nblinks/runOnlyThermal.nblink"]
+# exclude_patterns += ["nblinks/runSiliconGraphiteBattery.nblink"]
+# exclude_patterns += ["nblinks/runSPMplating.nblink"]
+# exclude_patterns += ["nblinks/runSwellingExample.nblink"]
+# exclude_patterns += ["nblinks/runThermalExample.nblink"]
+# exclude_patterns += ["nblinks/runTimeControlExample.nblink"]
+# exclude_patterns += ['nblinks/publishedExamples']
+# exclude_patterns += ['nblinks/pynbnotebooks']
+# exclude_patterns += ['modelingGuide/part_1_battery_modeling_guide.ipynb']
+# exclude_patterns += ['modelingGuide/part_2_battery_modeling_guide.ipynb']
 
 # The reST default role (used for this markup: `text`) to use for all
 # documents.
@@ -169,7 +169,7 @@ exclude_patterns = ['_build', 'unparsed']
 #show_authors = False
 
 # The name of the Pygments (syntax highlighting) style to use.
-pygments_style = 'sphinx'
+pygments_style = 'default'
 
 # A list of ignored prefixes for module index sorting.
 #modindex_common_prefix = []
@@ -182,36 +182,49 @@ suppress_warnings = [
 
 # -- Options for HTML output ----------------------------------------------
 
+# Repository used for the "view/edit this page" buttons and the :battmo: roles.
+repo_url    = 'https://github.com/BattMoTeam/BattMo'
+branch_name = 'main'
+
 # The theme to use for HTML and HTML Help pages.  See the documentation for
 # a list of builtin themes.
-html_theme = 'sphinx_rtd_theme'
+html_theme = 'furo'
+
+# The name for this set of Sphinx documents.
+html_title = 'BattMo · Battery Modelling Toolbox'
+
+# Logos live in _static so that Furo can serve a light and a dark variant.
+html_logo = None
+html_favicon = 'battmologo.ico'
 
 # Theme options are theme-specific and customize the look and feel of a theme
-# further.  For a list of options available for each theme, see the
-# documentation.
+# further.  See https://pradyunsg.me/furo/customisation/
 html_theme_options = {
-    # Toc options
-    'collapse_navigation': False,
-    'sticky_navigation': True,
-    'navigation_depth': 4,
-    'includehidden': True,
-    'titles_only': False
-    }
+    'sidebar_hide_name': True,
+    'light_logo': 'BattMo_Logo_side.png',
+    'dark_logo': 'BattMo_Logo_side_dark.png',
+    'light_css_variables': {
+        'color-brand-primary': '#8c1060',
+        'color-brand-content': '#8c1060',
+        'color-brand-visited': '#6c0c4a',
+    },
+    'dark_css_variables': {
+        'color-brand-primary': '#f2a7d2',
+        'color-brand-content': '#f2a7d2',
+        'color-brand-visited': '#e08ac0',
+    },
+    'source_repository': repo_url + '/',
+    'source_branch': branch_name,
+    'source_directory': 'Documentation/',
+    'top_of_page_buttons': ['view', 'edit'],
+}
 
-# Add any paths that contain custom themes here, relative to this directory.
-#html_theme_path = []
+html_show_sourcelink = False
+html_show_sphinx = False
+html_scaled_image_link = False
 
-# The name for this set of Sphinx documents.  If None, it defaults to
-# "<project> v<release> documentation".
-#html_title = None
-
-# A shorter title for the navigation bar.  Default is the same as html_title.
-#html_short_title = None
-
-# The name of an image file (relative to this directory) to place at the top
-# of the sidebar.
-html_logo = 'battmologo.png'
-html_favicon = 'battmologo.ico'
+# Pygments styles for light and dark colour schemes.
+pygments_dark_style = 'native'
 
 # The name of an image file (within the static path) to use as favicon of the
 # docs.  This file should be a Windows icon file (.ico) being 16x16 or 32x32
@@ -382,9 +395,6 @@ add_module_names=False
 # MatAttributeDocumenter.add_directive_header = _add_directive_header
 
 
-repo_url    = 'https://github.com/BattMoTeam/BattMo'
-branch_name = 'main'
-
 def find_battmo_file(filename):
     ignored_dirs = ['output', 'Externals', '.git', '.github']
     for root, dirs, files in os.walk(matlab_src_dir):
@@ -417,7 +427,7 @@ class BattMoRole(ReferenceRole):
 
 roles.register_local_role('battmo', BattMoRole())
 
-    
+
 class BattMoFileRole(ReferenceRole):
 
     def run(self):
