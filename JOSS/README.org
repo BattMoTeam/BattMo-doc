@@ -1,0 +1,38 @@
+#+TITLE: JOSS paper: BattMo - Battery Modelling Toolbox
+
+* Publication
+
+  Raynaud, X., Nilsen, H. M., Johansson, A., Flores, E., Hendrix, L., Watson, F., Krishnamurthi, S., Møyner, O.
+  and Clark, S. (2026). BattMo - Battery Modelling Toolbox. /Journal of Open Source Software/, 11(126), 11114.
+
+  - Paper DOI: [[https://doi.org/10.21105/joss.11114][10.21105/joss.11114]] (published 23 October 2026, submitted 10 December 2025)
+  - Review: [[https://github.com/openjournals/joss-reviews/issues/11114][openjournals/joss-reviews#11114]]
+  - Software archive (v0.5.1): [[https://doi.org/10.5281/zenodo.23186055][10.5281/zenodo.23186055]]
+  - Preprint: [[https://arxiv.org/abs/2512.17933][arXiv:2512.17933]]
+  - The published PDF is kept in [[file:../_static/documents/Raynaud2026_BattMo_JOSS.pdf][_static/documents/Raynaud2026_BattMo_JOSS.pdf]]
+    and linked from the documentation page ~publications.rst~.
+
+* Provenance
+
+  The paper was written in ~Documentation/JOSS/~ on the ~joss~ branch of
+  [[https://github.com/BattMoTeam/BattMo][BattMoTeam/BattMo]]. When the documentation was moved to this repository, the
+  paper sources were left behind, and the subsequent history rewrite of BattMo dropped them. The files here
+  are the final accepted version, imported unchanged from commit ~da6135b7~ ("Update citation format",
+  23 October 2026) of the pre-rewrite ~joss~ branch.
+
+* Contents
+
+  - ~paper.md~, ~paper.bib~ :: manuscript and bibliography in JOSS format
+  - ~figs/~ :: figures. ~batterygeometries.tex~ composes the four geometry PDFs into Figure 1,
+    ~optimexample.tex~ builds the optimisation figure; ~utils.lisp~ holds helper code used when preparing them.
+  - ~scripts/~ :: ~runAndPlotChen.m~ (with ~chenexample_control.json~) runs the Chen 2020 example used in the
+    paper. Run it from a MATLAB session where BattMo is on the path (see ~startupBattMo.m~).
+
+* Building the PDF
+
+  JOSS compiles the paper with [[https://github.com/openjournals/inara][inara]]. From this directory, with docker installed:
+  #+begin_src sh
+    docker run --rm --volume $PWD:/data --user $(id -u):$(id -g) --env JOURNAL=joss openjournals/inara
+  #+end_src
+  The output ~paper.pdf~ (and ~paper.jats~) is ignored by git. The GitHub workflow
+  ~.github/workflows/joss-paper.yml~ does the same on every push touching ~JOSS/~ and uploads the PDF as an artifact.

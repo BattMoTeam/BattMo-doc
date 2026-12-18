@@ -40,6 +40,7 @@
    :hidden:
    :caption: Reference
 
+   publications
    seealso
    References <bibliography>
 
